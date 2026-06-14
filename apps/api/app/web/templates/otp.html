@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}OTP - HomeHub{% endblock %}
+{% block body %}
+  <main class="auth-shell">
+    <section class="panel">
+      <h1>Verification OTP</h1>
+      <p class="muted">Entre le code de ton application d'authentification.</p>
+      {% if error %}<div class="error">{{ error }}</div>{% endif %}
+      <form method="post" action="/otp">
+        <label for="code">Code OTP</label>
+        <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+        <div class="actions">
+          <button type="submit">Se connecter</button>
+          <a class="button secondary" href="/login">Retour</a>
+        </div>
+      </form>
+    </section>
+  </main>
+{% endblock %}

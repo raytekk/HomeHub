@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Administration - HomeHub{% endblock %}
+{% block body %}
+  <header class="topbar">
+    <div class="brand"><a href="/home">HomeHub</a></div>
+    <div class="userbar">
+      <span>{{ user.display_name }} - admin</span>
+      <form method="post" action="/logout">
+        <button class="secondary" type="submit">Deconnexion</button>
+      </form>
+    </div>
+  </header>
+  <main class="shell">
+    <h1>Administration</h1>
+    <p class="muted">Gestion des utilisateurs, roles et permissions cameras.</p>
+
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+    {% if created_user %}
+    <section class="panel">
+      <h2>Utilisateur cree</h2>
+      <p><strong>{{ created_user.username }}</strong> a ete cree. Ajoute ce secret dans son application OTP.</p>
+      {% if created_otp_qr %}
+      <p><strong>QR code OTP :</strong></p>
+      <img src="{{ created_otp_qr }}" alt="QR code OTP {{ created_user.username }}" style="width: 220px; height: 220px; border: 1px solid var(--line); border-radius: 6px;">
+      {% endif %}
+      <p><strong>Secret OTP :</strong></p>
+      <input value="{{ created_otp_secret }}" readonly>
+      <p class="muted">URI OTP : {{ created_otp_uri }}</p>
+    </section>
+    {% endif %}
+
+    <section class="panel" style="margin-top: 18px;">
+      <h2>Creer un utilisateur</h2>
+      <form method="post" action="/web/admin/users">
+        <label for="username">Username</label>
+        <input id="username" name="username" required minlength="3" maxlength="64">
+
+        <label for="display_name">Nom affiche</label>
+        <input id="display_name" name="display_name" required>
+
+        <label for="password">Mot de passe initial</label>
+        <input id="password" name="password" type="password" required minlength="12">
+
+        <label for="role">Role</label>
+        <select id="role" name="role">
+          {% for role in roles %}
+          <option value="{{ role }}">{{ role }}</option>
+          {% endfor %}
+        </select>
+
+        <label>
+          <input name="can_access_cameras" type="checkbox">
+          Acces cameras
+        </label>
+
+        <div class="actions">
+          <button type="submit">Creer</button>
+        </div>
+      </form>
+    </section>
+
+    <section style="margin-top: 18px;">
+      <h2>Utilisateurs</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Nom</th>
+            <th>Role</th>
+            <th>Cameras</th>
+            <th>Actif</th>
+            <th>Actions</th>
+            <th>Securite</th>
+            <th>Suppression</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for managed_user in users %}
+          <tr>
+            <td>{{ managed_user.username }}</td>
+            <td>
+              <input form="update-user-{{ loop.index }}" name="display_name" value="{{ managed_user.display_name }}" required>
+            </td>
+              <td>
+                <select form="update-user-{{ loop.index }}" name="role" {% if managed_user.id == user.id %}disabled{% endif %}>
+                  {% for role in roles %}
+                  <option value="{{ role }}" {% if managed_user.role == role %}selected{% endif %}>{{ role }}</option>
+                  {% endfor %}
+                </select>
+                {% if managed_user.id == user.id %}
+                <input form="update-user-{{ loop.index }}" type="hidden" name="role" value="admin">
+                {% endif %}
+              </td>
+              <td>
+                <input form="update-user-{{ loop.index }}" name="can_access_cameras" type="checkbox" {% if managed_user.can_access_cameras %}checked{% endif %}>
+              </td>
+              <td>
+                <input form="update-user-{{ loop.index }}" name="is_active" type="checkbox" {% if managed_user.is_active %}checked{% endif %} {% if managed_user.id == user.id %}disabled{% endif %}>
+                {% if managed_user.id == user.id %}
+                <input form="update-user-{{ loop.index }}" type="hidden" name="is_active" value="on">
+                {% endif %}
+              </td>
+              <td>
+                <form id="update-user-{{ loop.index }}" method="post" action="/web/admin/users/update">
+                  <input type="hidden" name="user_id" value="{{ managed_user.id }}">
+                  <button class="secondary" type="submit">Enregistrer</button>
+                </form>
+              </td>
+              <td>
+                <form method="post" action="/web/admin/users/password" onsubmit="return confirm('Changer le mot de passe de cet utilisateur ?');">
+                  <input type="hidden" name="user_id" value="{{ managed_user.id }}">
+                  <input name="password" type="password" minlength="12" placeholder="Nouveau MDP" required>
+                  <button class="secondary" type="submit">Changer MDP</button>
+                </form>
+                <form method="post" action="/web/admin/users/reset-otp" onsubmit="return confirm('Reinitialiser OTP pour cet utilisateur ? Son ancien code ne marchera plus.');" style="margin-top: 8px;">
+                  <input type="hidden" name="user_id" value="{{ managed_user.id }}">
+                  <button class="secondary" type="submit">Reset OTP</button>
+                </form>
+              </td>
+              <td>
+                {% if managed_user.id != user.id %}
+                <form method="post" action="/web/admin/users/delete" onsubmit="return confirm('Supprimer cet utilisateur ? Ses fichiers ne seront pas supprimes automatiquement.');">
+                  <input type="hidden" name="user_id" value="{{ managed_user.id }}">
+                  <button class="danger" type="submit">Supprimer</button>
+                </form>
+                {% else %}
+                <span class="muted">Compte actuel</span>
+                {% endif %}
+              </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </main>
+{% endblock %}

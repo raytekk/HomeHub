@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Fichiers - HomeHub{% endblock %}
+{% block body %}
+  <header class="topbar">
+    <div class="brand"><a href="/home">HomeHub</a></div>
+    <div class="userbar">
+      <span>{{ user.display_name }}</span>
+      <form method="post" action="/logout">
+        <button class="secondary" type="submit">Deconnexion</button>
+      </form>
+    </div>
+  </header>
+  <main class="shell">
+    <h1>Fichiers</h1>
+    <p class="muted">Dossier actuel : {{ current_path }}</p>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <div class="actions">
+      {% if current_path != "." %}
+      <a class="button secondary" href="/web/files?path={{ parent_path }}">Remonter</a>
+      {% endif %}
+      <form method="post" action="/web/files/folder">
+        <input type="hidden" name="parent_path" value="{{ current_path }}">
+        <div>
+          <label for="folder_name">Nouveau dossier</label>
+          <input id="folder_name" name="folder_name" type="text" required>
+        </div>
+        <button type="submit">Creer</button>
+      </form>
+      <form method="post" action="/web/files/upload" enctype="multipart/form-data">
+        <input type="hidden" name="parent_path" value="{{ current_path }}">
+        <div>
+          <label for="file">Ajouter un fichier</label>
+          <input id="file" name="file" type="file" required>
+        </div>
+        <button type="submit">Envoyer</button>
+      </form>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Type</th>
+          <th>Taille</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>
+            {% if item.type == "directory" %}
+              <a href="/web/files?path={{ item.path }}">{{ item.name }}</a>
+            {% else %}
+              {{ item.name }}
+            {% endif %}
+          </td>
+          <td>{{ item.type }}</td>
+          <td>{% if item.size is not none %}{{ item.size }} octets{% endif %}</td>
+          <td>
+            <div class="row-actions">
+              {% if item.type == "file" %}
+              <a class="button secondary" href="/web/files/download?path={{ item.path }}">Telecharger</a>
+              {% endif %}
+              <form method="post" action="/web/files/rename">
+                <input type="hidden" name="source_path" value="{{ item.path }}">
+                <input name="new_name" type="text" placeholder="Nouveau nom" required>
+                <button class="secondary" type="submit">Renommer</button>
+              </form>
+              <form method="post" action="/web/files/delete" onsubmit="return confirm('Supprimer cet element ? Cette action est definitive.');">
+                <input type="hidden" name="path" value="{{ item.path }}">
+                <input type="hidden" name="current_path" value="{{ current_path }}">
+                <button class="danger" type="submit">Supprimer</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4" class="muted">Aucun fichier dans ce dossier.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+{% endblock %}

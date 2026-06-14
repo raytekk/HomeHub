@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Accueil - HomeHub{% endblock %}
+{% block body %}
+  <header class="topbar">
+    <div class="brand">HomeHub</div>
+    <div class="userbar">
+      <span>{{ user.display_name }} · {{ user.role }}</span>
+      <form method="post" action="/logout">
+        <button class="secondary" type="submit">Deconnexion</button>
+      </form>
+    </div>
+  </header>
+  <main class="shell">
+    <h1>Accueil</h1>
+    <p class="muted">Choisis l'espace que tu veux ouvrir.</p>
+    <section class="grid">
+      <a class="tile" href="/web/files">
+        <strong>Fichiers</strong>
+        <span class="muted">Depot, telechargement et gestion de ton espace personnel.</span>
+      </a>
+      {% if user.can_access_cameras %}
+      <a class="tile" href="/web/cameras">
+        <strong>Cameras</strong>
+        <span class="muted">Acces aux cameras autorisees.</span>
+      </a>
+      {% endif %}
+      {% if is_admin %}
+      <a class="tile" href="/web/admin">
+        <strong>Administration</strong>
+        <span class="muted">Gestion des utilisateurs, roles et permissions.</span>
+      </a>
+      {% endif %}
+    </section>
+  </main>
+{% endblock %}

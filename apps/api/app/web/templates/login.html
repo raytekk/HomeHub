@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Connexion - HomeHub{% endblock %}
+{% block body %}
+  <main class="auth-shell">
+    <section class="panel">
+      <h1>HomeHub</h1>
+      <p class="muted">Connexion a ton espace maison.</p>
+      {% if error %}<div class="error">{{ error }}</div>{% endif %}
+      <form method="post" action="/login">
+        <label for="username">Utilisateur</label>
+        <input id="username" name="username" autocomplete="username" required>
+        <label for="password">Mot de passe</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <div class="actions">
+          <button type="submit">Continuer</button>
+        </div>
+      </form>
+    </section>
+  </main>
+{% endblock %}

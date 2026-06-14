@@ -1,0 +1,12 @@
+{
+  "machines": [
+    {
+      "name": "pc-romain",
+      "mac_address": "",
+      "broadcast_address": "192.168.1.255",
+      "port": 9,
+      "enabled": false,
+      "allowed_discord_user_ids": []
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Cameras - HomeHub{% endblock %}
+{% block body %}
+  <header class="topbar">
+    <div class="brand"><a href="/home">HomeHub</a></div>
+    <div class="userbar">
+      <span>{{ user.display_name }}</span>
+      <form method="post" action="/logout">
+        <button class="secondary" type="submit">Deconnexion</button>
+      </form>
+    </div>
+  </header>
+  <main class="shell">
+    <h1>Cameras</h1>
+    <p class="muted">Acces reserve aux utilisateurs autorises.</p>
+
+    {% if cameras %}
+    <section class="grid">
+      {% for camera in cameras %}
+      <article class="tile">
+        <strong>{{ camera.name }}</strong>
+        {% if camera.location %}
+        <span class="muted">{{ camera.location }}</span>
+        {% endif %}
+        {% if camera.snapshot_url %}
+        <div style="margin-top: 12px;">
+          <img src="{{ camera.snapshot_url }}" alt="{{ camera.name }}" style="width: 100%; border-radius: 6px; border: 1px solid var(--line);">
+        </div>
+        {% else %}
+        <p class="muted">Aucun snapshot configure.</p>
+        {% endif %}
+        {% if camera.stream_url %}
+        <div style="margin-top: 12px;">
+          <a class="button secondary" href="{{ camera.stream_url }}">Ouvrir le flux</a>
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </section>
+    {% else %}
+    <section class="panel">
+      <h2>Aucune camera configuree</h2>
+      <p class="muted">Ajoute tes cameras plus tard dans le fichier <code>config/cameras.json</code>.</p>
+    </section>
+    {% endif %}
+  </main>
+{% endblock %}

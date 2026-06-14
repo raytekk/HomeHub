@@ -1,0 +1,40 @@
+# Secrets and local runtime configuration
+.env
+*.env
+!.env.example
+
+# Local user database and runtime data
+data/*.json
+!data/.gitkeep
+
+# Logs
+logs/*
+!logs/.gitkeep
+
+# Stored user files
+storage/discord-inbox/*
+!storage/discord-inbox/.gitkeep
+storage/family-files/*
+!storage/family-files/.gitkeep
+storage/camera-snapshots/*
+!storage/camera-snapshots/.gitkeep
+storage/backups/*
+!storage/backups/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / frontend future
+node_modules/
+dist/
+build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

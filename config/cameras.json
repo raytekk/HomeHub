@@ -1,0 +1,12 @@
+{
+  "cameras": [
+    {
+      "id": "entree",
+      "name": "Entree",
+      "enabled": false,
+      "location": "Maison",
+      "snapshot_url": "",
+      "stream_url": ""
+    }
+  ]
+}
